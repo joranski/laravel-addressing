@@ -1,6 +1,6 @@
 {
     "name": "joranski/laravel-addressing",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Universal address handling for Laravel: commerceguys-backed format validation, pluggable verifier chain (Google, Null, custom), form-data verification service, Flux address-field Blade components, and a HasAddresses trait with shipping/billing defaults via pivot.",
     "type": "library",
     "license": "MIT",

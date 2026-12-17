@@ -20,7 +20,8 @@ Universal address handling for Laravel applications — offline format validatio
 
 ### Livewire / Flux
 
-- **`<x-addressing::fields>`** — canonical address fields bound to a Livewire property prefix
+- **`<x-addressing::fields>`** — canonical address fields bound to a Livewire property prefix, with country and state selects
+- **`<x-addressing::state-field>`** — state / province select (codes as values) with a text fallback
 - **`<x-addressing::google-places-autocomplete>`** — Google Places search box that fills sibling properties; handles cross-country updates and Italian province codes (`administrative_area_level_2`)
 
 The components use [Flux](https://fluxui.dev) (`livewire/flux`), which is suggested rather than required.
@@ -104,18 +105,37 @@ $rule = app(AddressFormDataVerifier::class)->rule(); // Joranski\Addressing\Rule
 ### Livewire / Flux address fields
 
 ```blade
-<x-addressing::fields wire-model-prefix="addressForm" />
+<x-addressing::fields wire-model-prefix="addressForm" :country="$addressForm->country_code" :state="$addressForm->administrative_area" />
 ```
 
 | Prop | Default | Description |
 |------|---------|-------------|
 | `wire-model-prefix` | none | Livewire property prefix (e.g. a form object) |
+| `country` | `US` | The form's current country: picks the state list. The country field is a select bound with `wire:model.live`, so the list follows a change |
+| `state` | none | The form's current state value; a stored value that is not a known code stays selectable instead of being wiped |
 | `autocomplete` | `true` | Google Places search box (only when a browser key is configured) |
 | `coordinates` | `false` | Also fill `latitude` / `longitude` / `location` from Places |
 | `show-label` | `true` | Address label field |
 | `show-verify-toggle` | `true` | `validate_address` switch |
 
 The Places search box loads the Google Maps JavaScript API on demand and fires a `google-maps-loaded` window event.
+
+### State / province select
+
+```blade
+<x-addressing::state-field model="form.state" :country="$form->country" :value="$form->state" />
+```
+
+A native select of the country's subdivisions whose option values are the codes carriers and validators expect (`AZ`), or a text input for a country without a list. Native on purpose: browser autofill (`address-level1`) and type-ahead work, and a value that is not an option never throws. Props: `model`, `country` (`US`), `value`, `label`, `required` (`false`), `size`.
+
+Stored addresses often hold the full name ("Arizona", "ARIZONA", "Ariz."). Normalise when loading a form so the select shows it:
+
+```php
+use Joranski\Addressing\Support\AdministrativeAreaNormalizer;
+
+AdministrativeAreaNormalizer::knownCode(input: 'ARIZONA', countryCode: 'US'); // "AZ"; null when unknown
+AdministrativeAreaNormalizer::normalize(input: 'N. Carolina', countryCode: 'US'); // "NC"; unknown input upper-cased
+```
 
 ## Country flags
 
