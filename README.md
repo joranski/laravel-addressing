@@ -2,6 +2,22 @@
 
 Universal address handling for Laravel applications — offline format validation, pluggable verification, a UI-agnostic form-data verifier, and Flux / Blade address fields for Livewire.
 
+## Package dependencies
+
+This package does not require any other `joranski/*` package.
+
+| Relationship | Package | Composer | What happens |
+| --- | --- | --- | --- |
+| Suggested | `livewire/flux` | `suggest` | Needed only for `<x-addressing::fields>` and Places autocomplete. |
+| None | `joranski/flux` | none | Address Blade components use Flux UI directly. |
+| Host | swm-app | host `require` `^0.3` | Every address form, checkout, and the shipping desk use this package. `laravel-shipping` itself does not import it; the host `ShipToVerifier` does. |
+
+## Source and release
+
+The working checkout is `/home/joranski/packages/laravel-addressing`. GitHub is [joranski/laravel-addressing](https://github.com/joranski/laravel-addressing). Host apps install a tag (`v0.3.2` today), not this working tree.
+
+Edit here, run `composer test`, commit, tag, and push the tag. Then in the host: `composer update joranski/laravel-addressing`. Do not edit `vendor/joranski/laravel-addressing`.
+
 ## Features
 
 ### Core
